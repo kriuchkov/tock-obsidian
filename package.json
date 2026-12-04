@@ -1,0 +1,36 @@
+{
+  "name": "tock-obsidian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Track time with the tock CLI from your Obsidian notes",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test --disable-warning=ExperimentalWarning \"test/**/*.test.ts\"",
+    "coverage": "node --test --disable-warning=ExperimentalWarning --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/main.ts\" --test-coverage-exclude=\"src/app/**\" --test-coverage-exclude=\"src/adapters/obsidian/**\" --test-coverage-exclude=\"src/adapters/system/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"test/**/*.test.ts\"",
+    "format": "prettier --write src test",
+    "check": "npm run typecheck && npm run lint && prettier --check src test && npm run coverage"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.13",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "obsidian": "^1.14.4",
+    "prettier": "3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "neverthrow": "^8.2.0"
+  }
+}

@@ -1,0 +1,680 @@
+/* Theme variables only, so the plugin follows any theme. --tock-live marks what is running. */
+body {
+  --tock-live: var(--color-yellow);
+}
+
+.tock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.tock-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  box-sizing: border-box;
+}
+
+.tock-status.is-running .tock-status-dot {
+  background-color: var(--tock-live);
+  border-color: var(--tock-live);
+}
+
+.tock-status-timer {
+  font-family: var(--font-monospace);
+  font-variant-numeric: tabular-nums;
+  color: var(--tock-live);
+}
+
+.tock-status-timer:empty {
+  display: none;
+}
+
+.tock-status.is-failed,
+.tock-connection-status.is-failed,
+.tock-form-error {
+  color: var(--text-error);
+}
+
+.tock-status.is-failed .tock-status-dot {
+  border-color: var(--text-error);
+}
+
+.tock-start-hint,
+.tock-connection-status {
+  margin-top: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.tock-connection-status {
+  padding-bottom: var(--size-4-3);
+}
+
+.tock-form-error {
+  min-height: 1.4em;
+  font-size: var(--font-ui-small);
+}
+
+.tock-recent:not(:empty) {
+  margin-top: var(--size-4-3);
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.tock-recent-heading {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tock-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tock-recent-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  width: 100%;
+  height: auto;
+  padding: var(--size-4-1) var(--size-4-2);
+  background: transparent;
+  box-shadow: none;
+}
+
+.tock-recent-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.tock-recent-project {
+  color: var(--text-muted);
+}
+
+/* Project colors: seven theme colors, picked per project by name (yellow means "running"). */
+.tock-color-0 { --tock-project: var(--color-blue); }
+.tock-color-1 { --tock-project: var(--color-cyan); }
+.tock-color-2 { --tock-project: var(--color-pink); }
+.tock-color-3 { --tock-project: var(--color-green); }
+.tock-color-4 { --tock-project: var(--color-purple); }
+.tock-color-5 { --tock-project: var(--color-orange); }
+.tock-color-6 { --tock-project: var(--color-red); }
+
+.tock-dot {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--size-4-1);
+  border-radius: 50%;
+  background-color: var(--tock-project, var(--text-faint));
+}
+
+.tock-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--tock-live);
+}
+
+.tock-empty,
+.tock-more {
+  padding: var(--size-4-2) 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+}
+
+/* Cards: the running activity in the sidebar and in ```tock current. */
+.tock-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+}
+
+.tock-card.is-running {
+  border-color: color-mix(in srgb, var(--tock-live) 45%, var(--background-modifier-border));
+}
+
+.tock-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tock-card-title {
+  font-weight: var(--font-semibold);
+}
+
+.tock-card-title.is-idle {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+}
+
+.tock-card-meta {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.tock-card-timer {
+  color: var(--tock-live);
+  font-family: var(--font-monospace);
+  font-size: 1.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-1);
+}
+
+.tock-card-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.tock-button-icon {
+  display: inline-flex;
+}
+
+.tock-button-icon svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+/* Problems: a failed tock call or a refused block. */
+.tock-problem {
+  padding: var(--size-4-2) var(--size-4-3);
+  border-left: 3px solid var(--text-error);
+  border-radius: var(--radius-s);
+  background-color: var(--background-secondary);
+}
+
+.tock-problem-title {
+  color: var(--text-error);
+  font-weight: var(--font-semibold);
+}
+
+.tock-problem-detail {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* Sidebar. */
+.tock-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+}
+
+.tock-section-header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tock-section-total {
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+
+/* Activity rows. */
+.tock-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.tock-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+}
+
+.tock-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tock-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tock-row-meta {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tock-row-duration {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-row.is-running .tock-row-duration {
+  color: var(--tock-live);
+}
+
+.tock-row-action {
+  opacity: 0;
+}
+
+.tock-row:hover .tock-row-action,
+.tock-row-action:focus-visible {
+  opacity: 1;
+}
+
+/* ```tock blocks. */
+.tock-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.tock-block-header,
+.tock-day-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+
+.tock-block-title {
+  font-weight: var(--font-semibold);
+}
+
+.tock-block-total,
+.tock-day-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-day-header {
+  margin-top: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* Day timeline: spans placed by --tock-offset and --tock-size. */
+.tock-timeline-track {
+  position: relative;
+  height: 14px;
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+}
+
+.tock-timeline-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tock-offset);
+  width: var(--tock-size);
+  min-width: 2px;
+  border-radius: 2px;
+  background-color: var(--tock-project);
+}
+
+.tock-timeline-span.is-running {
+  background-color: var(--tock-live);
+}
+
+.tock-timeline-axis {
+  position: relative;
+  height: 1.4em;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.tock-timeline-axis span {
+  position: absolute;
+  left: var(--tock-offset);
+  transform: translateX(-50%);
+}
+
+.tock-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1) var(--size-4-3);
+  font-size: var(--font-ui-small);
+}
+
+.tock-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-1);
+}
+
+.tock-legend-time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-totals {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tock-totals th,
+.tock-totals td {
+  padding: var(--size-2-2) var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+  text-align: left;
+}
+
+.tock-totals th:not(:first-child),
+.tock-totals td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-prompt-input {
+  width: 100%;
+}
+
+/* Task lines in the editor: ▶ or ■, then the tracked time. */
+.tock-task {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  margin-left: var(--size-4-1);
+  vertical-align: middle;
+}
+
+.tock-task-button.clickable-icon {
+  padding: var(--size-2-1);
+  color: var(--text-faint);
+}
+
+.tock-task-button.clickable-icon:hover {
+  color: var(--text-accent);
+}
+
+.tock-task-button svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.tock-task-time {
+  padding: 0 var(--size-4-1);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-task-time.is-running {
+  background-color: color-mix(in srgb, var(--tock-live) 18%, transparent);
+  color: var(--tock-live);
+}
+
+/* Calendar: days side by side on an hour grid. Blocks are placed with --tock-top/-height/-left/-width. */
+.tock-calendar {
+  --tock-hour-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.tock-calendar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+
+.tock-calendar-nav,
+.tock-calendar-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+}
+
+.tock-calendar-title {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+}
+
+.tock-calendar-total {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-calendar-modes {
+  margin-left: auto;
+}
+
+.tock-calendar-modes button.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.tock-calendar-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.tock-calendar-grid {
+  display: grid;
+  grid-template-columns: 4em repeat(var(--tock-days), minmax(0, 1fr));
+  grid-template-rows: auto calc(var(--tock-hours) * var(--tock-hour-height));
+}
+
+.tock-calendar-day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.tock-calendar-day-label {
+  box-shadow: none;
+  background: none;
+  font-weight: var(--font-semibold);
+}
+
+.tock-calendar-day-header.is-today .tock-calendar-day-label {
+  color: var(--text-accent);
+}
+
+.tock-calendar-day-total {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-calendar-hours {
+  display: flex;
+  flex-direction: column;
+}
+
+.tock-calendar-hour {
+  height: var(--tock-hour-height);
+  padding-right: var(--size-4-1);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  text-align: right;
+  transform: translateY(-0.6em);
+}
+
+.tock-calendar-day {
+  position: relative;
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.tock-calendar-hour-line {
+  position: absolute;
+  top: var(--tock-top);
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--background-modifier-border);
+  opacity: 0.6;
+}
+
+.tock-calendar-now {
+  position: absolute;
+  z-index: 2;
+  top: var(--tock-top);
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--color-red);
+}
+
+.tock-calendar-block {
+  position: absolute;
+  top: var(--tock-top);
+  left: calc(var(--tock-left) + 2px);
+  width: calc(var(--tock-width) - 4px);
+  height: var(--tock-height);
+  min-height: 4px;
+  display: block;
+  overflow: hidden;
+  padding: 2px var(--size-4-1);
+  border: none;
+  border-left: 3px solid var(--tock-project);
+  border-radius: var(--radius-s);
+  background-color: color-mix(in srgb, var(--tock-project) 22%, var(--background-primary));
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+
+.tock-calendar-block.is-running {
+  border-left-color: var(--tock-live);
+  background-color: color-mix(in srgb, var(--tock-live) 22%, var(--background-primary));
+}
+
+.tock-calendar-block.is-selected {
+  outline: 2px solid var(--interactive-accent);
+  z-index: 1;
+}
+
+.tock-calendar-block-title {
+  overflow: hidden;
+  font-weight: var(--font-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tock-calendar-block-meta {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tock-calendar-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.tock-details-title {
+  display: flex;
+  align-items: center;
+  font-weight: var(--font-semibold);
+}
+
+.tock-details-meta,
+.tock-details-tags,
+.tock-details-hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.tock-details-duration {
+  font-family: var(--font-monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.tock-details-notes > :first-child {
+  margin-top: 0;
+}
+
+.tock-open-calendar {
+  margin-top: var(--size-4-2);
+}
+
+/* Reminders: rows in the sidebar and in ```tock remind list, and the due notice. */
+.tock-reminder-group {
+  margin-top: var(--size-4-2);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tock-reminder.is-overdue .tock-row-meta {
+  color: var(--text-error);
+}
+
+.tock-reminder.is-done .tock-row-title,
+.tock-reminder.is-missed .tock-row-title {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.tock-alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+}
+
+.tock-alert-title {
+  font-weight: var(--font-semibold);
+}
+
+.tock-alert-detail {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.tock-alert-buttons {
+  display: flex;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-1);
+}
