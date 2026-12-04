@@ -96,10 +96,14 @@ Features include:
 ## Setup
 
 1. Install tock 2.x (`brew install tock`) and run it once in a terminal.
-2. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/tock/`, then
-   turn the plugin on in Settings → Community plugins.
+2. In Obsidian, open Settings → Community plugins → Browse, find **Tock**, install it and turn it
+   on. It is also [in the community directory](https://community.obsidian.md/plugins/tock).
 3. The plugin looks for tock in `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`,
    `~/.local/bin` and `PATH`; elsewhere, set its path in Settings → Tock.
+
+To install by hand instead, copy `main.js`, `manifest.json` and `styles.css` from the
+[latest release](https://github.com/kriuchkov/tock-obsidian/releases/latest) into
+`<vault>/.obsidian/plugins/tock/`.
 
 An older tock hides what it can't do: without `tock config` the plugin checks on a timer instead
 of watching files, without activity keys the calendar can't add notes and tags, and without
