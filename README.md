@@ -179,7 +179,9 @@ Obsidian (`main.ts`, `app/`, `adapters/obsidian`) and the thin OS calls in `adap
 
 A release sets its version in `package.json` and `manifest.json` and adds
 `"<version>": "<minAppVersion>"` to `versions.json`, keeping the earlier lines: Obsidian reads
-that file to offer an older Obsidian the newest release it can run. The tag is the bare version.
+that file to offer an older Obsidian the newest release it can run. Pushing the tag, the bare
+version, runs `.github/workflows/release.yml`: it checks, builds and attests `main.js`,
+`manifest.json` and `styles.css`, and drafts the release with them.
 
 ### Layout
 

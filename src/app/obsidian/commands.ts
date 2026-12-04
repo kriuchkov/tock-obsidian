@@ -54,7 +54,7 @@ export function registerCommands(plugin: Plugin, ctx: UiContext): void {
   });
   plugin.addCommand({
     id: "refresh",
-    name: "Reconnect to tock",
+    name: "Reconnect",
     callback: () => void actions.refresh(),
   });
 }

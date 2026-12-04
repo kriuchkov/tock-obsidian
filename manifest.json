@@ -1,8 +1,8 @@
 {
   "id": "tock",
   "name": "Tock",
-  "version": "0.1.0",
-  "minAppVersion": "1.5.0",
+  "version": "0.1.1",
+  "minAppVersion": "1.7.2",
   "description": "Track time from your notes with the tock command-line time tracker.",
   "author": "Nikita Kriuchkov",
   "authorUrl": "https://github.com/kriuchkov",

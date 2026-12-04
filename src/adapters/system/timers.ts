@@ -3,18 +3,18 @@ import type { RandomProvider, TimeProvider } from "../../core/ports/ports.ts";
 export const systemTime: TimeProvider = {
   now: () => new Date(),
   every(ms, task) {
-    const id = setInterval(task, ms);
+    const id = window.setInterval(task, ms);
     return {
       dispose: () => {
-        clearInterval(id);
+        window.clearInterval(id);
       },
     };
   },
   after(ms, task) {
-    const id = setTimeout(task, ms);
+    const id = window.setTimeout(task, ms);
     return {
       dispose: () => {
-        clearTimeout(id);
+        window.clearTimeout(id);
       },
     };
   },

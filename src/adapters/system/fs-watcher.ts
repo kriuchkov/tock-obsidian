@@ -11,10 +11,10 @@ const DEBOUNCE_MS = 250;
  */
 export class NodeFileWatchGateway implements FileWatchGateway {
   watch(targets: readonly WatchTarget[], onChange: () => void): Disposable {
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     const changed = (): void => {
-      clearTimeout(timer);
-      timer = setTimeout(onChange, DEBOUNCE_MS);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onChange, DEBOUNCE_MS);
     };
 
     const watchers = targets.flatMap((target) => {
@@ -24,7 +24,7 @@ export class NodeFileWatchGateway implements FileWatchGateway {
 
     return {
       dispose: () => {
-        clearTimeout(timer);
+        window.clearTimeout(timer);
         for (const watcher of watchers) {
           watcher.close();
         }
