@@ -32,9 +32,14 @@
 
 ## Features
 
-<img src="assets/demo.svg" width="100%" alt="Tock for Obsidian: the daily note with the sidebar, the start form, the calendar, code blocks, a project note, settings, commands and how it talks to tock" />
+<img src="assets/demo.svg" width="100%" alt="Tock for Obsidian: the calendar, the daily note with the sidebar, the start form, code blocks, a project note, settings, commands and how it talks to tock" />
 <p align="center"><sub>Screens from the plugin's design mockups.</sub></p>
 
+<details>
+<summary><b>calendar</b>: the week on an hour grid, and the details of the picked activity</summary>
+<br />
+<img src="assets/demo_calendar.png" width="100%" alt="The week view with activity blocks and the details of the running one" />
+</details>
 <details>
 <summary><b>daily note</b>: tasks with their time, a live report block, the sidebar and the status bar</summary>
 <br />
@@ -44,11 +49,6 @@
 <summary><b>start</b>: a new activity, or one of the recent ones again</summary>
 <br />
 <img src="assets/demo_start.png" width="100%" alt="The start form with project, description, tags, start time and the recent activities" />
-</details>
-<details>
-<summary><b>calendar</b>: the week on an hour grid, and the details of the picked activity</summary>
-<br />
-<img src="assets/demo_calendar.png" width="100%" alt="The week view with activity blocks and the details of the running one" />
 </details>
 <details>
 <summary><b>code blocks</b>: <code>report</code>, <code>current</code> and <code>remind list</code> in a note, kept up to date</summary>
@@ -77,22 +77,20 @@
 </details>
 
 **Tock for Obsidian** starts, stops and shows [tock](https://github.com/kriuchkov/tock) activities
-without leaving Obsidian. It runs the `tock` you already have, so your backend, data file and
-working hours stay as your tock config sets them, and a change made here shows up in the
-terminal, the menu bar app and the MCP server, and theirs here.
+without leaving Obsidian. It runs the `tock` you already have, with your backend, data file and
+working hours, so what you do here shows up in the terminal, the menu bar app and the MCP server,
+and what you do there shows up here.
 
-- **Status bar** - The running activity and its timer; click to stop, start or continue
-- **Start form** - Project suggestions from the last two weeks, tags, start now or at a time, a
-  link to the active note, or one of the recent activities again
-- **Sidebar** - The running activity, today's activities with ▶ to start one again, the week's
-  total, and the reminders that are overdue or coming
-- **Calendar** - A day or a week on an hour grid in project colors; click an activity for its
-  notes and tags, to start it again or to open the day's note
+Features include:
+
+- **Calendar** - A day or a week on an hour grid in project colors, with each activity's details
 - **Tasks** - ▶ after an open task tracks it; tracked tasks show their time
-- **Code blocks** - A read-only tock command in a note, kept up to date
+- **Sidebar** - The running activity, today's activities, the week's total and coming reminders
+- **Status bar** - The running activity and its timer; click to stop, start or continue
+- **Start form** - Project suggestions, tags, a start time, or a recent activity again
+- **Code blocks** - Read-only tock commands in a note, kept up to date
 - **Reminders** - Start, snooze or mark done from the sidebar, or from a notice when one is due
-- **Commands** - Start, stop, continue the last activity, add a note or tags, open the views,
-  insert a report block; set hotkeys in Settings → Hotkeys
+- **Commands** - Start, stop, continue, add a note or tags; hotkeys in Settings → Hotkeys
 - **Stays current** - Watches tock's data files, or checks on a timer
 
 ## Setup
