@@ -106,6 +106,18 @@ of watching files, without activity keys the calendar can't add notes and tags, 
 `remind alerts` there are no reminder notices. Notices show by default only while tock's menu
 bar app isn't running, since it shows its own.
 
+## Files outside the vault
+
+The plugin works with files outside your vault, through tock:
+
+- It runs the `tock` binary, without a shell, to read and change activities. tock reads and
+  writes its own data, wherever your tock config keeps it.
+- To find tock, it checks whether the folders listed above hold an executable `tock`.
+- It watches the data files and folders that `tock config` reports, to refresh when they change.
+  It doesn't read them.
+
+It makes no network requests and sends no telemetry.
+
 ## Tasks
 
 ```markdown
