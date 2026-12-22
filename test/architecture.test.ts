@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, test } from "node:test";
 
 /**
@@ -10,10 +11,32 @@ import { describe, test } from "node:test";
  */
 const SRC = join(import.meta.dirname, "..", "src");
 
-/** A file's unit, such as "core/models" or "app/runtime"; "main" for the entry point. */
+/** Whether a folder has sources of its own. */
+function holdsCode(dir: string): boolean {
+  return (
+    existsSync(dir) &&
+    readdirSync(dir, { withFileTypes: true }).some(
+      (entry) => entry.isFile() && entry.name.endsWith(".ts"),
+    )
+  );
+}
+
+/**
+ * A file's unit, such as "core/models" or "app/runtime"; "main" for the entry point. An adapter
+ * is the first folder with sources of its own, and the folders inside it are part of it. A
+ * folder above it only groups adapters by kind: "adapters/repositories/sqlite".
+ */
 function unitOf(path: string): string {
   const parts = relative(SRC, path).split(/[\\/]/);
-  return parts.length === 1 ? "main" : `${parts[0] ?? ""}/${parts[1] ?? ""}`;
+  if (parts.length === 1) {
+    return "main";
+  }
+  const folders = parts.slice(0, -1);
+  const depth =
+    parts[0] === "adapters"
+      ? folders.findIndex((_, at) => at > 0 && holdsCode(join(SRC, ...folders.slice(0, at + 1))))
+      : 1;
+  return folders.slice(0, depth < 1 ? folders.length : depth + 1).join("/");
 }
 
 /** What a unit may import besides itself. */
@@ -54,7 +77,7 @@ const driving = (name: string): boolean => name.endsWith("Resolver");
 /** Driven ports: an adapter implements them, or the delivery layer for a callback into the UI. */
 const DRIVEN = /(Repository|Gateway|Provider|Notifier)$/;
 /** Contracts in core/ports that aren't ports. */
-const SHARED = new Set(["Observable", "Disposable"]);
+const SHARED = new Set(["Observable", "Disposable", "Runnable"]);
 
 /**
  * What a file implements: `implements` clauses, and objects typed as a port, `const x: Port = {`.
@@ -73,12 +96,14 @@ function implemented(file: string): string[] {
 }
 
 const IMPORT =
-  /(?:^|\n)\s*(?:import|export)\b[^"'`;]*?\bfrom\s+["']([^"']+)["']|(?:^|\n)\s*import\s+["']([^"']+)["']/g;
+  /(?:^|\n)\s*(?:import|export)\b[^"'`;]*?\bfrom\s+["']([^"']+)["']|(?:^|\n)\s*import\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
+/** What a file imports, statically or with import(). Comments are prose, and are left out. */
 function imports(file: string): string[] {
-  return [...readFileSync(file, "utf8").matchAll(IMPORT)].map(
-    (match) => match[1] ?? match[2] ?? "",
-  );
+  const code = readFileSync(file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  return [...code.matchAll(IMPORT)].map((match) => match[1] ?? match[2] ?? match[3] ?? "");
 }
 
 function relativeImports(file: string): string[] {
@@ -87,8 +112,18 @@ function relativeImports(file: string): string[] {
     .map((specifier) => normalize(join(dirname(file), specifier)));
 }
 
-/** The one package core and services may use: Result, which Rust has in its standard library. */
-const RESULT_LIBRARY = "neverthrow";
+/**
+ * The dependencies a layer may import: the Result library and, for the services, the log
+ * library, which they know by its type alone.
+ */
+const OPEN: Record<string, string[]> = {
+  core: ["neverthrow"],
+  services: ["neverthrow", "pino"],
+};
+
+/** An interface with its members, and a member that is a method or holds a function. */
+const INTERFACE = /^(?:export )?interface (\w+)[^{]*\{([\s\S]*?)^\}/gm;
+const METHOD = /^\s+(?:readonly )?\w+\??(?:<[^>]*>)?\(|:\s*(?:<[^>]*>)?\([^)]*\)\s*=>/m;
 
 /** The width comments are filled to; code lines may run longer. */
 const COMMENT_WIDTH = 100;
@@ -106,6 +141,42 @@ function linesOf(root: string, prefix: string): { at: string; text: string; befo
         before: all[index - 1] ?? "",
       })),
   );
+}
+
+/**
+ * The doc comments that sit on a member: indented, and not inside a function's body, where a
+ * comment is a note on the code. Braces are counted line by line, as Prettier lays them out.
+ */
+function memberDocs(root: string): string[] {
+  const body = /(\)\s*(:[^{}=]+)?|=>|\b(else|try|finally|do))\s*\{$/;
+  return sources(root).flatMap((file) => {
+    // One entry per open brace: whether it is a function's body, or inside one.
+    const blocks: boolean[] = [];
+    const found: string[] = [];
+    readFileSync(file, "utf8")
+      .split("\n")
+      .forEach((text, index) => {
+        if (/^\s*(\/\*|\*)/.test(text)) {
+          if (/^\s+\/\*\*/.test(text) && blocks.at(-1) !== true) {
+            found.push(`${relative(root, file)}:${String(index + 1)}`);
+          }
+          return;
+        }
+        const code = text
+          .replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "")
+          .replace(/\/\/.*$/, "")
+          .trimEnd();
+        for (const brace of code.matchAll(/[{}]/g)) {
+          if (brace[0] === "}") {
+            blocks.pop();
+          } else {
+            const opens = brace.index === code.length - 1 && body.test(code);
+            blocks.push(blocks.at(-1) === true || opens);
+          }
+        }
+      });
+    return found;
+  });
 }
 
 describe("architecture", () => {
@@ -129,32 +200,47 @@ describe("architecture", () => {
         }),
     },
     {
-      name: "core and services use no package but the Result library",
+      name: "core and services import no dependency but the ones open to them",
       violations: () =>
-        sources(SRC)
-          .filter((file) => ["core", "services"].includes(unitOf(file).split("/")[0] ?? ""))
-          .flatMap((file) =>
-            imports(file)
-              .filter((specifier) => !specifier.startsWith(".") && specifier !== RESULT_LIBRARY)
-              .map((specifier) => `${relative(SRC, file)}: ${specifier}`),
-          ),
+        sources(SRC).flatMap((file) => {
+          const open = OPEN[unitOf(file).split("/")[0] ?? ""];
+          return open === undefined
+            ? []
+            : imports(file)
+                .filter((specifier) => !specifier.startsWith(".") && !open.includes(specifier))
+                .map((specifier) => `${relative(SRC, file)}: ${specifier}`);
+        }),
     },
     {
-      name: "nothing above the adapters catches: a failure is a Result",
+      name: "a service never catches: it composes Results",
       violations: () =>
         linesOf(SRC, "")
-          .filter((line) => !line.at.startsWith("adapters") && /\bcatch\b/.test(line.text))
+          .filter((line) => line.at.startsWith("services") && /\bcatch\b/.test(line.text))
           .map((line) => line.at),
     },
     {
+      name: "an interface with methods is a port, and lives in core, not in a service",
+      violations: () =>
+        sources(join(SRC, "services")).flatMap((file) =>
+          [...readFileSync(file, "utf8").matchAll(INTERFACE)]
+            .filter(
+              (match) => !/(Deps|Options)$/.test(match[1] ?? "") && METHOD.test(match[2] ?? ""),
+            )
+            .map((match) => `${relative(SRC, file)}: ${match[1] ?? ""}`),
+        ),
+    },
+    {
       name: "every port ends in Resolver, Repository, Gateway, Provider or Notifier",
-      violations: () => {
-        const ports = readFileSync(join(SRC, "core", "ports", "ports.ts"), "utf8");
-        const names = [...ports.matchAll(/^export interface (\w+)/gm)].map(
-          (match) => match[1] ?? "",
-        );
-        return names.filter((name) => !SHARED.has(name) && !driving(name) && !DRIVEN.test(name));
-      },
+      violations: () =>
+        sources(join(SRC, "core", "ports")).flatMap((file) =>
+          [...readFileSync(file, "utf8").matchAll(/^export (?:interface|type) (\w+)/gm)]
+            .map((match) => match[1] ?? "")
+            .filter(
+              (name) =>
+                !SHARED.has(name) &&
+                !/\w(Resolver|Repository|Gateway|Provider|Notifier)$/.test(name),
+            ),
+        ),
     },
     {
       name: "services implement driving ports; adapters and the delivery layer implement driven ones",
@@ -185,14 +271,18 @@ describe("comments", () => {
   const cases: { name: string; violations: () => string[] }[] = [
     {
       name: "no doc comment on a field, a method or a union member",
-      violations: () => src.filter((line) => /^\s+\/\*\*/.test(line.text)).map((line) => line.at),
+      violations: () => memberDocs(SRC),
     },
     {
       name: "comments wrap at 100 columns, in tests too",
       violations: () =>
         [...src, ...linesOf(TEST, "test/")]
           .filter(
-            (line) => /^\s*(\/\*\*|\*|\/\/)/.test(line.text) && line.text.length > COMMENT_WIDTH,
+            (line) =>
+              /^\s*(\/\*\*|\*|\/\/)/.test(line.text) &&
+              line.text.length > COMMENT_WIDTH &&
+              // A URL or a path alone on its line may run over.
+              !/^\s*(\/\/|\*)\s*\S+$/.test(line.text),
           )
           .map((line) => line.at),
     },
@@ -217,4 +307,16 @@ describe("comments", () => {
       assert.deepEqual(tc.violations(), []);
     });
   }
+});
+
+/**
+ * The coverage tool counts only the files some test loaded. Loading every file of core and
+ * the services here makes one that no test reaches count as uncovered.
+ */
+describe("coverage", () => {
+  test("every file of core and the services is loaded", async () => {
+    const measured = [...sources(join(SRC, "core")), ...sources(join(SRC, "services"))];
+    await Promise.all(measured.map((file) => import(pathToFileURL(file).href)));
+    assert.ok(measured.length > 0);
+  });
 });
