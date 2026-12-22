@@ -42,6 +42,18 @@ export default defineConfig(
       ],
     },
   },
+  {
+    // The clock, randomness and timers reach core and the services through ports.
+    files: ["src/core/**", "src/services/**"],
+    rules: {
+      "no-restricted-globals": ["error", "setTimeout", "setInterval", "setImmediate", "fetch"],
+      "no-restricted-properties": [
+        "error",
+        { object: "Date", property: "now", message: "take the time from a TimeProvider" },
+        { object: "Math", property: "random", message: "take it from a RandomProvider" },
+      ],
+    },
+  },
   banned(["src/core/**", "src/services/**"], ["obsidian", "@codemirror/*", "node:*"], "core and services are plain TypeScript: no Obsidian or Node"),
   banned(["src/adapters/tock-cli/**", "src/adapters/system/**"], ["obsidian", "@codemirror/*"], "these adapters run on Node, without Obsidian"),
   banned(["src/adapters/obsidian/**", "src/app/obsidian/**"], ["node:*"], "Obsidian code goes through ports for anything Node does"),
