@@ -52,6 +52,14 @@ export default defineConfig(
         { object: "Date", property: "now", message: "take the time from a TimeProvider" },
         { object: "Math", property: "random", message: "take it from a RandomProvider" },
       ],
+      // With an argument it only converts a time that is already there.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: "take the time from a TimeProvider",
+        },
+      ],
     },
   },
   banned(["src/core/**", "src/services/**"], ["obsidian", "@codemirror/*", "node:*"], "core and services are plain TypeScript: no Obsidian or Node"),
